@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>XYZ Arena - 本格サバゲーフィールド</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { 
+      font-family: 'Arial', sans-serif; 
+      background: #000; 
+      color: #eee; 
+      overflow-x: hidden;
+    }
+
+    /* ヘッダー */
+    header {
+      position: fixed; top: 0; left: 0; width: 100%;
+      background: rgba(0,0,0,0.8); backdrop-filter: blur(12px);
+      color: #fff; padding: 18px 0; z-index: 1000;
+      transition: background 0.4s ease;
+    }
+    header.scrolled { background: rgba(0,0,0,0.95); }
+    .container { max-width: 1200px; margin: auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 2rem; font-weight: bold; }
+    .logo span { color: #e63946; }
+    nav a { color: #fff; margin: 0 18px; font-weight: bold; font-size: 1.1rem; text-decoration: none; }
+    .hamburger { display: none; font-size: 1.8rem; cursor: pointer; color: #fff; }
+
+    /* ヒーロー */
+    .hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      background: url('https://via.placeholder.com/1920x1080/111/fff?text=サバゲー戦場+激闘') center/cover no-repeat;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .hero::before {
+      content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.7); z-index: 1;
+    }
+    .hero-content {
+      position: relative; z-index: 2; max-width: 1000px; padding: 2rem;
+    }
+    .hero-content h1 {
+      font-size: 5.5rem; font-weight: 900; margin-bottom: 1.5rem;
+      text-shadow: 0 5px 30px rgba(0,0,0,0.8); letter-spacing: 3px;
+      background: linear-gradient(90deg, #fff, #e63946, #fff);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      animation: glow 2s ease-in-out infinite alternate;
+    }
+    @keyframes glow {
+      from { text-shadow: 0 0 20px #e63946; }
+      to { text-shadow: 0 0 40px #e63946, 0 0 60px #e63946; }
+    }
+    .hero-content p {
+      font-size: 1.8rem; margin-bottom: 3rem; opacity: 0.95; line-height: 1.6;
+    }
+    .btn {
+      display: inline-block; background: linear-gradient(45deg, #e63946, #ff6b6b);
+      color: #fff; padding: 22px 60px; border-radius: 50px; font-weight: bold;
+      text-transform: uppercase; letter-spacing: 3px; font-size: 1.3rem;
+      transition: all 0.4s ease; box-shadow: 0 12px 35px rgba(230,57,70,0.6);
+      text-decoration: none;
+    }
+    .btn:hover { transform: translateY(-8px); box-shadow: 0 25px 60px rgba(230,57,70,0.8); }
+
+    /* コンテンツ */
+    .content { padding-top: 100px; }
+    section { padding: 110px 0; }
+    h2 { 
+      text-align: center; font-size: 2.8rem; margin-bottom: 4rem; font-weight: 800;
+      background: linear-gradient(90deg, #fff, #e63946);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    h2::after { 
+      content: ""; width: 90px; height: 7px; background: #e63946; 
+      display: block; margin: 20px auto 0; border-radius: 4px;
+    }
+
+    /* 施設紹介 */
+    .facilities {
+      display: flex; flex-wrap: wrap; gap: 30px; justify-content: center; margin-top: 50px;
+    }
+    .facility-card {
+      background: #111; border-radius: 20px; overflow: hidden; width: 300px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.5); transition: transform 0.3s ease;
+    }
+    .facility-card:hover { transform: translateY(-10px); }
+    .facility-card img { width: 100%; height: 180px; object-fit: cover; }
+    .facility-card h3 { font-size: 1.5rem; padding: 20px 20px 10px; color: #e63946; }
+    .facility-card p { padding: 0 20px 20px; font-size: 1rem; opacity: 0.9; }
+
+    /* 料金表 */
+    .price-table {
+      width: 100%; border-collapse: collapse; margin: 60px 0;
+      background: #111; border-radius: 20px; overflow: hidden;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+    }
+    .price-table th, .price-table td {
+      padding: 25px; text-align: center; border-bottom: 1px solid #222;
+    }
+    .price-table th { background: #1a1a1a; color: #e63946; font-weight: bold; font-size: 1.3rem; }
+    .price { font-size: 2.5rem; font-weight: bold; color: #e63946; }
+
+    /* アクセス地図 */
+    .map iframe {
+      width: 100%; height: 500px; border: 0; border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6); filter: brightness(0.9);
+    }
+
+    /* 予約ボタン */
+    .reserve-btn {
+      display: block;
+      max-width: 500px;
+      margin: 50px auto;
+      padding: 25px;
+      background: linear-gradient(45deg, #e63946, #ff6b6b);
+      color: #fff;
+      text-align: center;
+      font-size: 1.6rem;
+      font-weight: bold;
+      border-radius: 60px;
+      text-decoration: none;
+      box-shadow: 0 15px 40px rgba(230,57,70,0.6);
+      transition: all 0.4s ease;
+    }
+    .reserve-btn:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 25px 60px rgba(230,57,70,0.8);
+    }
+
+    /* フッター */
+    footer {
+      background: #000; color: #666; text-align: center; padding: 60px 0;
+      font-size: 1rem; border-top: 1px solid #222;
+    }
+
+    /* レスポンシブ */
+    @media (max-width: 768px) {
+      .hamburger { display: block; }
+      nav { display: none; flex-direction: column; background: #000; position: absolute; top: 100%; left: 0; width: 100%; }
+      nav.show { display: flex; }
+      nav a { padding: 20px; border-bottom: 1px solid #222; }
+      .hero-content h1 { font-size: 3rem; }
+      .hero-content p { font-size: 1.2rem; }
+      .btn, .reserve-btn { padding: 18px 40px; font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ヘッダー -->
+  <header>
+    <div class="container">
+      <h1 class="logo">XYZ <span>Arena</span></h1>
+      <div class="hamburger">Menu</div>
+      <nav>
+        <a href="#home">ホーム</a>
+        <a href="#about">施設</a>
+        <a href="#price">料金</a>
+        <a href="#access">アクセス</a>
+        <a href="#reserve">予約</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ヒーロー -->
+  <section id="home" class="hero">
+    <div class="hero-content">
+      <h1>戦場はここから始まる</h1>
+      <p>総面積1,500㎡の本格CQBフィールド<br>仲間とリアルな戦闘体験を。</p>
+      <a href="#reserve" class="btn">今すぐ予約</a>
+    </div>
+  </section>
+
+  <!-- コンテンツ -->
+  <div class="content">
+
+    <!-- 施設紹介 -->
+    <section id="about">
+      <div class="container">
+        <h2>施設紹介</h2>
+        <div class="facilities">
+          <div class="facility-card">
+            <img src="https://via.placeholder.com/300x180/222/fff?text=屋外CQB" alt="屋外">
+            <h3>屋外CQBエリア</h3>
+            <p>リアルな市街戦を再現。障害物多数で戦略性抜群！</p>
+          </div>
+          <div class="facility-card">
+            <img src="https://via.placeholder.com/300x180/333/fff?text=屋内アリーナ" alt="屋内">
+            <h3>屋内アリーナ</h3>
+            <p>雨でもOK！照明・音響完備で臨場感MAX。</p>
+          </div>
+          <div class="facility-card">
+            <img src="https://via.placeholder.com/300x180/444/fff?text=休憩スペース" alt="休憩">
+            <h3>休憩スペース</h3>
+            <p>ロッカー・シャワー完備。仲間と作戦会議！</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 料金プラン -->
+    <section id="price">
+      <div class="container">
+        <h2>料金プラン</h2>
+        <table class="price-table">
+          <tr><th>プラン</th><th>料金</th><th>内容</th></tr>
+          <tr><td>平日フリータイム</td><td class="price">¥3,500</td><td>9:00-18:00 使い放題<br>レンタル装備無料</td></tr>
+          <tr><td>土日祝 半日</td><td class="price">¥2,800</td><td>午前or午後4時間<br>初心者講習付き</td></tr>
+          <tr><td>ナイトゲーム</td><td class="price">¥4,000</td><td>18:00-22:00<br>照明・サウンド完備</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- アクセス -->
+    <section id="access">
+      <div class="container">
+        <h2>アクセス</h2>
+        <div class="map">
+          <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3151.835!2d144.9537!3d-37.8172!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0:0x0!2z77yI5YqF77yJ!5e0!3m2!1sja!2sjp!4v1234567890" allowfullscreen="" loading="lazy"></iframe>
+        </div>
+        <p style="text-align:center; margin-top:30px; font-size:1.2rem; opacity:0.9;">
+          <strong>〒123-4567 東京都〇〇区△△ 1-2-3</strong><br>
+          最寄り駅：〇〇駅より徒歩10分 / 駐車場50台完備
+        </p>
+      </div>
+    </section>
+
+    <!-- 予約エリア -->
+    <section id="reserve">
+      <div class="container">
+        <h2>予約フォーム</h2>
+        <p style="text-align:center; margin-bottom:50px; color:#ccc; font-size:1.2rem;">
+          以下のボタンをクリックして予約フォームへお進みください。<br>
+          24時間以内に確認メールをお送りします。
+        </p>
+
+        <!-- 外部リンク（スムーススクロール無効） -->
+        <a 
+          href="https://forms.gle/VKhkvXGHZix885KK7" 
+          target="_blank" 
+          class="reserve-btn">
+          予約フォームを開く
+        </a>
+
+        <p style="text-align:center; margin-top:40px; font-size:0.9rem; color:#666;">
+          ご不明点は <a href="mailto:info@xyz-arena.com" style="color:#e63946;">info@xyz-arena.com</a> まで
+        </p>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- フッター -->
+  <footer>
+    <div class="container">
+      <p>© 2025 XYZ Arena. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <!-- JavaScript（修正済み！） -->
+  <script>
+    // ヘッダースクロール
+    window.addEventListener('scroll', () => {
+      document.querySelector('header').classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // ハンバーガーメニュー
+    document.querySelector('.hamburger').addEventListener('click', () => {
+      document.querySelector('nav').classList.toggle('show');
+    });
+
+    // スムーススクロール（外部リンクは除外！）
+    document.querySelectorAll('a[href^="#"]:not([href^="https://"])').forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth' });
+        }
+        if (window.innerWidth <= 768) document.querySelector('nav').classList.remove('show');
+      });
+    });
+  </script>
+
+</body>
+</html>
